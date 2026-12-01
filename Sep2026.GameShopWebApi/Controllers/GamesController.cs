@@ -76,8 +76,8 @@ namespace Sep2026.GameShopWebApi.Controllers
         public async Task<IActionResult> DeleteGame(int id, [FromQuery] bool isHardDelete = false)
         {
             try {
-                var response = await _gameService.DeleteGameAsync(id, isHardDelete);
-                return Ok(response);
+                await _gameService.DeleteGameAsync(id, isHardDelete);
+                return Ok("Successfully deleted");
             } 
             catch (GameServiceFailureException ex)
             {

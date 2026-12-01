@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
+using Sep2026.GameShopWebApi.Domain.Features.GameConsoleFeature;
 using Sep2026.GameShopWebApi.Domain.Features.GameFeature;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,7 @@ builder.Services.AddDbContext<GameShopAppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 //Service 
 builder.Services.AddScoped<IGameService, GameService>();
+builder.Services.AddScoped<IGameConsoleService, GameConsoleService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

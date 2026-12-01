@@ -145,7 +145,7 @@ public class GameService : IGameService
             targetGame.IsDeleted = true;
         }
 
-        int status = _db.SaveChanges();
+        int status = await _db.SaveChangesAsync();
         if (status <= 0)
             throw new GameServiceFailureException("Failed to delete game");
 
