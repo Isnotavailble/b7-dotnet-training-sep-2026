@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Features\BookingFeature\" />
+    <Folder Include="Features\GameConsoleFeature\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sep2026.GameShopWebApi.Database\Sep2026.GameShopWebApi.Database.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Sep2026.GameShopWebApi.Models;
+using Sep2026.GameShopWebApi.Domain.Models;
 using Sep2026.GameShopWebApi.Utils;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
 
@@ -13,12 +13,10 @@ namespace Sep2026.GameShopWebApi.Controllers
     public class GameConsolesController : ControllerBase
     {
         private  GameShopAppDbContext _db;
-        private ModelConverter _modelConverter; //entity model to dto model converter
 
-        public GameConsolesController()
+        public GameConsolesController(GameShopAppDbContext gameShopAppDbContext)
         {
-            _db = new GameShopAppDbContext();
-            _modelConverter = new ModelConverter();
+            _db = gameShopAppDbContext;
         }
 
 
@@ -30,7 +28,7 @@ namespace Sep2026.GameShopWebApi.Controllers
             if (gameConsoles.IsNullOrEmpty())
                 return NoContent();
 
-            var response = gameConsoles.Select(_modelConverter.ConvertGameConsoleResponse);
+            var response = gameConsoles.Select(ModelConverter.ConvertGameConsoleResponse);
 
             return Ok(response);
         }
@@ -43,13 +41,13 @@ namespace Sep2026.GameShopWebApi.Controllers
             if (gameConsole == null)
                 return NotFound("No Result");
 
-            return Ok(_modelConverter.ConvertGameConsoleResponse(gameConsole));
+            return Ok(ModelConverter.ConvertGameConsoleResponse(gameConsole));
         }
 
         [HttpPost]
         public IActionResult CreateGameConsole(GameConsoleModel.CreateRequest createRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+            //using var transaction = _db.BeginSchedulingTransaction();
             
             if (createRequest.CategoryId < 1)
                 return BadRequest("Invalid Category Id");
@@ -74,8 +72,8 @@ namespace Sep2026.GameShopWebApi.Controllers
 
             _db.GameConsoles.Add(newGameConsole);
             _db.SaveChanges();
-            transaction.Commit();
-            return Ok(_modelConverter.ConvertGameConsoleResponse(newGameConsole));
+            //transaction.Commit();
+            return Ok(ModelConverter.ConvertGameConsoleResponse(newGameConsole));
 
         }
 
@@ -83,7 +81,7 @@ namespace Sep2026.GameShopWebApi.Controllers
         [HttpPatch("{id}")]
         public IActionResult UpdateGameConsole(int id , GameConsoleModel.UpdateRequest updateRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+           // using var transaction = _db.BeginSchedulingTransaction();
 
             if (updateRequest == null)
                 return BadRequest("Must define a body");
@@ -125,8 +123,8 @@ namespace Sep2026.GameShopWebApi.Controllers
             }
 
             int status = _db.SaveChanges();
-            transaction.Commit();
-            return status > 0 ? Ok(_modelConverter.ConvertGameConsoleResponse(targetConsole)) : BadRequest("Fail to update.");
+          //  transaction.Commit();
+            return status > 0 ? Ok(ModelConverter.ConvertGameConsoleResponse(targetConsole)) : BadRequest("Fail to update.");
 
         }
 
@@ -134,7 +132,7 @@ namespace Sep2026.GameShopWebApi.Controllers
         [HttpDelete("{id}")]
         public IActionResult DeleteGameConsole(int id , [FromQuery] bool isHardDelete = false)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+           // using var transaction = _db.BeginSchedulingTransaction();
             var targetConsole = _db.GameConsoles.FirstOrDefault(g => g.Id == id);
 
             if (targetConsole == null)
@@ -164,7 +162,7 @@ namespace Sep2026.GameShopWebApi.Controllers
                 targetConsole.IsDeleted = true;
 
             int status = _db.SaveChanges();
-            transaction.Commit();
+           // transaction.Commit();
             return status == 0 ? BadRequest("Couldn't delete your request") : Ok("Successfully deleted");
 
         }

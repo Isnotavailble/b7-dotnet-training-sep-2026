@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Sep2026.GameShopWebApi.Models;
+using Sep2026.GameShopWebApi.Domain.Models;
 using Sep2026.GameShopWebApi.Utils;
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
@@ -13,18 +13,17 @@ namespace Sep2026.GameShopWebApi.Controllers
     public class BookingController : ControllerBase
     {
         private GameShopAppDbContext _db;
-        private ModelConverter _modelConverter;
-        public BookingController()
+        
+        public BookingController(GameShopAppDbContext gameShopAppDbContext)
         {
-            _db = new GameShopAppDbContext();
-            _modelConverter = new ModelConverter();
+            _db = gameShopAppDbContext;
         }
 
         //get all booking
         [HttpGet]
         public IActionResult GetAllBookings()
         {
-            var bookings = _db.Bookings.ToList().Select(_modelConverter.ConvertBookingResponse);
+            var bookings = _db.Bookings.ToList().Select(ModelConverter.ConvertBookingResponse);
             return Ok(bookings);
         }
         //fast check endpoint for onwer to check conflict so that owner doesn't have to look every booking (filter endpoint)
@@ -56,8 +55,8 @@ namespace Sep2026.GameShopWebApi.Controllers
                 )
                 .ToList();
 
-            var overlapBookingResponses = overlappedBookings.Select(_modelConverter.ConvertBookingResponse).ToList();
-            var overlapSessionResponses = overlappedSessions.Select(_modelConverter.ConvertGameSessionResponse).ToList();
+            var overlapBookingResponses = overlappedBookings.Select(ModelConverter.ConvertBookingResponse).ToList();
+            var overlapSessionResponses = overlappedSessions.Select(ModelConverter.ConvertGameSessionResponse).ToList();
             var reponse = new BookingModel.OverlapResponse
             {
                 ReqStartTime = reqStartTime,
@@ -75,14 +74,14 @@ namespace Sep2026.GameShopWebApi.Controllers
         public IActionResult GetBookingById(int id)
         {
             var booking = _db.Bookings.FirstOrDefault(x => x.Id == id);
-            return booking == null ? NotFound($"Booking with Id {id} doesn't exist") : Ok(_modelConverter.ConvertBookingResponse(booking));
+            return booking == null ? NotFound($"Booking with Id {id} doesn't exist") : Ok(ModelConverter.ConvertBookingResponse(booking));
         }
 
         //create booking
         [HttpPost]
         public IActionResult CreateBooking(BookingModel.CreateRequest createRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+            //using var transaction = _db.BeginSchedulingTransaction();
 
             if (createRequest == null)
                 return BadRequest("Must define a body");
@@ -190,15 +189,15 @@ namespace Sep2026.GameShopWebApi.Controllers
 
             _db.Bookings.Add(newBooking);
             int status = _db.SaveChanges();
-            transaction.Commit();
-            return status > 0 ? Ok(_modelConverter.ConvertBookingResponse(newBooking)) : BadRequest("Couldn't create booking");
+            //transaction.Commit();
+            return status > 0 ? Ok(ModelConverter.ConvertBookingResponse(newBooking)) : BadRequest("Couldn't create booking");
         }
 
         //update booking 
         [HttpPatch("{id}")]
         public IActionResult UpdateBooking(int id, BookingModel.UpdateRequest updateRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+           // using var transaction = _db.BeginSchedulingTransaction();
             if (updateRequest == null)
                 return BadRequest("Must define a body");
 
@@ -326,8 +325,8 @@ namespace Sep2026.GameShopWebApi.Controllers
             }
 
             int status = _db.SaveChanges();
-            transaction.Commit();
-            return status > 0 ?  Ok(_modelConverter.ConvertBookingResponse(targetBooking)) : BadRequest("Unable to update your request.");
+           // transaction.Commit();
+            return status > 0 ?  Ok(ModelConverter.ConvertBookingResponse(targetBooking)) : BadRequest("Unable to update your request.");
 
         }
 
@@ -335,7 +334,7 @@ namespace Sep2026.GameShopWebApi.Controllers
         [HttpDelete("{id}")]
         public IActionResult DeleteBooking(int id, [FromQuery] bool isHardDelete = false)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+            //using var transaction = _db.BeginSchedulingTransaction();
             var targetBooking = _db.Bookings.FirstOrDefault(b => b.Id == id);
             if (targetBooking == null)
                 return NotFound($"Booking with Id {id} doesn't exist");
@@ -358,7 +357,7 @@ namespace Sep2026.GameShopWebApi.Controllers
             }
 
             int status = _db.SaveChanges();
-            transaction.Commit();
+           // transaction.Commit();
             return status > 0 ? Ok("Successfully deleted") : BadRequest("Failed to delete booking");
         }
 

@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Sep2026.GameShopWebApi.Models;
+using Sep2026.GameShopWebApi.Domain.Models;
 using Sep2026.GameShopWebApi.Utils;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
 
@@ -12,17 +12,15 @@ namespace Sep2026.GameShopWebApi.Controllers
     public class GameSessionsController : ControllerBase
     {
         private GameShopAppDbContext _db;
-        private ModelConverter _modelConverter;
-        public GameSessionsController()
+        public GameSessionsController(GameShopAppDbContext gameShopAppDbContext)
         {
-            _db = new GameShopAppDbContext();
-            _modelConverter = new ModelConverter();
+            _db = gameShopAppDbContext;
         }
         [HttpGet]
         public IActionResult GetGameSessions()
         {
             var gameSessions = _db.GameSessions.ToList();
-            var gameSessionsResponses = gameSessions.Select(_modelConverter.ConvertGameSessionResponse).ToList();
+            var gameSessionsResponses = gameSessions.Select(ModelConverter.ConvertGameSessionResponse).ToList();
             return Ok(gameSessionsResponses);
         }
 
@@ -33,13 +31,13 @@ namespace Sep2026.GameShopWebApi.Controllers
             if (gameSession == null)
                 return NotFound($"Game session with Id {id} is not found.");
 
-            return Ok(_modelConverter.ConvertGameSessionResponse(gameSession));
+            return Ok(ModelConverter.ConvertGameSessionResponse(gameSession));
         }
 
         [HttpPost]
         public IActionResult CreateGameSession(GameSessionModel.CreateRequest createRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+            //using var transaction = _db.BeginSchedulingTransaction();
 
             if (createRequest == null)
                 return BadRequest("Body must be defined");
@@ -221,8 +219,8 @@ namespace Sep2026.GameShopWebApi.Controllers
             _db.GameSessions.Add(newGameSession);
             
             int status = _db.SaveChanges();
-            transaction.Commit();
-            return status > 0 ? Ok(_modelConverter.ConvertGameSessionResponse(newGameSession)) : BadRequest("Fail to create session");
+          //  transaction.Commit();
+            return status > 0 ? Ok(ModelConverter.ConvertGameSessionResponse(newGameSession)) : BadRequest("Fail to create session");
 
         }
 
@@ -230,7 +228,7 @@ namespace Sep2026.GameShopWebApi.Controllers
         [HttpPatch("{id}")]
         public IActionResult UpdateGameSession(int id, GameSessionModel.UpdateRequest updateRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+           // using var transaction = _db.BeginSchedulingTransaction();
             if (updateRequest == null)
                 return BadRequest("Must define a body");
 
@@ -345,15 +343,15 @@ namespace Sep2026.GameShopWebApi.Controllers
             targetSession.UpdatedAt = DateTime.Now;
 
             int saveStatus = _db.SaveChanges();
-            transaction.Commit();
-            return saveStatus > 0 ? Ok(_modelConverter.ConvertGameSessionResponse(targetSession)) : BadRequest("Unable to update game session.");
+            //transaction.Commit();
+            return saveStatus > 0 ? Ok(ModelConverter.ConvertGameSessionResponse(targetSession)) : BadRequest("Unable to update game session.");
         }
 
         //delete game session with soft delete support
         [HttpDelete("{id}")]
         public IActionResult DeleteGameSession(int id, [FromQuery] bool isHardDelete = false)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+            //using var transaction = _db.BeginSchedulingTransaction();
             var targetSession = _db.GameSessions.FirstOrDefault(s => s.Id == id);
             if (targetSession == null)
                 return NotFound($"Game session with Id {id} doesn't exist");
@@ -382,7 +380,7 @@ namespace Sep2026.GameShopWebApi.Controllers
             }
 
             int status = _db.SaveChanges();
-            transaction.Commit();
+            //transaction.Commit();
             return status > 0 ? Ok("Successfully deleted") : BadRequest("Failed to delete game session");
         }
 

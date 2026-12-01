@@ -1,3 +1,7 @@
+using Microsoft.EntityFrameworkCore;
+using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
+using Sep2026.GameShopWebApi.Domain.Features.GameFeature;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -10,6 +14,11 @@ builder.Services.AddSwaggerGen(options =>
     options.CustomSchemaIds(type => type.FullName?.Replace("+", "."));
 });
 
+//Db context
+builder.Services.AddDbContext<GameShopAppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+//Service 
+builder.Services.AddScoped<IGameService, GameService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();

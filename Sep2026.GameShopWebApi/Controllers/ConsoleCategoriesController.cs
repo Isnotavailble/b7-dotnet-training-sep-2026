@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Identity.Client;
 using Microsoft.EntityFrameworkCore;
-using Sep2026.GameShopWebApi.Models;
+using Sep2026.GameShopWebApi.Domain.Models;
 using Sep2026.GameShopWebApi.Utils;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
 
@@ -13,17 +13,15 @@ namespace Sep2026.GameShopWebApi.Controllers
     public class ConsoleCategoriesController : ControllerBase
     {
         private GameShopAppDbContext _db;
-        private ModelConverter _modelConverter;
-        public ConsoleCategoriesController()
+        public ConsoleCategoriesController(GameShopAppDbContext gameShopAppDbContext)
         {
-            _db = new GameShopAppDbContext();
-            _modelConverter = new ModelConverter();
+            _db = gameShopAppDbContext;
         }
 
         [HttpGet]
         public IActionResult GetAllConsoleCategories()
         {
-            var response = _db.ConsoleCategories.ToList().Select(_modelConverter.ConvertConsoleCategoryResponse);
+            var response = _db.ConsoleCategories.ToList().Select(ModelConverter.ConvertConsoleCategoryResponse);
             return Ok(response);
         }
 
@@ -35,7 +33,7 @@ namespace Sep2026.GameShopWebApi.Controllers
             {
                 return NotFound();
             }
-            return Ok(_modelConverter.ConvertConsoleCategoryResponse(category));
+            return Ok(ModelConverter.ConvertConsoleCategoryResponse(category));
         }
 
         [HttpPost]
@@ -57,14 +55,14 @@ namespace Sep2026.GameShopWebApi.Controllers
             _db.ConsoleCategories.Add(newCategory);
             int status = _db.SaveChanges();
 
-            return status > 0 ? Ok(_modelConverter.ConvertConsoleCategoryResponse(newCategory)) : BadRequest("Fail to create new console category");
+            return status > 0 ? Ok(ModelConverter.ConvertConsoleCategoryResponse(newCategory)) : BadRequest("Fail to create new console category");
 
         }
 
         [HttpPatch("{id}")]
         public IActionResult UpdateCategory(int id, ConsoleCategoryModel.UpdateRequest updateRequest)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+          //  using var transaction = _db.BeginSchedulingTransaction();
             
             var targetCategory = _db.ConsoleCategories.FirstOrDefault(c => c.Id == id);
 
@@ -83,15 +81,15 @@ namespace Sep2026.GameShopWebApi.Controllers
             }
 
             int status = _db.SaveChanges();
-            transaction.Commit();
-            return status > 0 ? Ok(_modelConverter.ConvertConsoleCategoryResponse(targetCategory)) : BadRequest("Fail to update.");
+            //transaction.Commit();
+            return status > 0 ? Ok(ModelConverter.ConvertConsoleCategoryResponse(targetCategory)) : BadRequest("Fail to update.");
 
         }
         //delete
         [HttpDelete("{id}")]
         public IActionResult DeleteCategory(int id, [FromQuery] bool isHardDelete = false)
         {
-            using var transaction = _db.BeginSchedulingTransaction();
+          //  using var transaction = _db.BeginSchedulingTransaction();
             var targetCategory = _db.ConsoleCategories.FirstOrDefault(c => c.Id == id);
             if (targetCategory == null) return NotFound("Category with this Id doesn't exsit");
 
@@ -119,7 +117,7 @@ namespace Sep2026.GameShopWebApi.Controllers
             }
 
             int status = _db.SaveChanges();
-            transaction.Commit();
+           // transaction.Commit();
             return status > 0 ? Ok("Successfully deleted") : BadRequest("Fail to delete");
 
         }
