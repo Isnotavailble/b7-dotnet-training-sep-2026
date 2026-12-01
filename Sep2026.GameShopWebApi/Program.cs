@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sep2026.GameShopWebApi.Database.GameShopAppDbContext;
+using Sep2026.GameShopWebApi.Domain.Features.BookingFeature;
 using Sep2026.GameShopWebApi.Domain.Features.GameConsoleFeature;
 using Sep2026.GameShopWebApi.Domain.Features.GameFeature;
 
@@ -21,6 +22,7 @@ builder.Services.AddDbContext<GameShopAppDbContext>(options =>
 //Service 
 builder.Services.AddScoped<IGameService, GameService>();
 builder.Services.AddScoped<IGameConsoleService, GameConsoleService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
