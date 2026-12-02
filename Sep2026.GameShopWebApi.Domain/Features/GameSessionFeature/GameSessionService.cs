@@ -184,7 +184,8 @@ public class GameSessionService : IGameSessionService
         //calculate totalhours and total amount for both type of customer
         TimeSpan sessionDuration = createRequest.EndTime.Value - createRequest.StartTime.Value;
         decimal totalHours = (decimal)sessionDuration.TotalHours;
-        if (decimal.Round(totalHours, 2, MidpointRounding.AwayFromZero) > 99.99m)
+        totalHours = decimal.Round(totalHours, 2, MidpointRounding.AwayFromZero);
+        if ( totalHours > 99.99m)
             throw new GameSessionServiceFailureException("Duration exceeds the supported 99.99 hours.");
 
         if (!isBooking)
@@ -194,6 +195,8 @@ public class GameSessionService : IGameSessionService
         if (totalAmount > 9999999999999999.99m)
             throw new GameSessionServiceFailureException("Total amount exceeds the supported limit.");
         reqConsole.CurrentStatus = "Taken";
+        
+        //update stock number for taken game
         if (reqGame != null)
             reqGame.AvailableStock--;
 
