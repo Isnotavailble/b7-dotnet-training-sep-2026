@@ -64,6 +64,12 @@ public class GameSessionService : IGameSessionService
         if (createRequest.StartTime.Value >= createRequest.EndTime.Value)
             throw new GameSessionServiceFailureException("EndTime should not come first.");
 
+        //check if the time interval is within the business hour range ( 9 AM to 5 PM )
+        DateTime businessStartTime = DateTime.Now.Date.AddHours(9);
+        DateTime businessEndTime = DateTime.Now.Date.AddHours(17);
+        if (businessStartTime > createRequest.StartTime.Value || businessEndTime < createRequest.EndTime.Value)
+            throw new GameSessionServiceFailureException($"Requested time interval should be inside business hour range {businessStartTime.ToString("hh:mmtt")} to {businessEndTime.ToString("hh:mmtt")}");
+
 
         //check game ( allowed null )
         // note : this field can be null.later owner can add this.
@@ -277,6 +283,13 @@ public class GameSessionService : IGameSessionService
 
             if (newStartTime >= newEndTime)
                 throw new GameSessionServiceFailureException("EndTime should not come first.");
+            
+            //check if the new interval is within the business hour range.
+            DateTime businessStartTime = DateTime.Now.Date.AddHours(9);
+            DateTime businessEndTime = DateTime.Now.Date.AddHours(17);
+
+            if (businessStartTime > newStartTime || businessEndTime < newEndTime)
+                throw new GameSessionServiceFailureException($"Requested time interval should be inside business hour range {businessStartTime.ToString("hh:mmtt")} to {businessEndTime.ToString("hh:mmtt")}");
 
             // Find overlap booking for this console
             bool isBookingExist = _db.Bookings
@@ -333,8 +346,8 @@ public class GameSessionService : IGameSessionService
                 throw new GameSessionServiceFailureException("Paid amount cannot be negative.");
 
             decimal paidAmount = decimal.Round(updateRequest.PaidAmount.Value, 2, MidpointRounding.AwayFromZero);
-            if (paidAmount > 9999999999999999.99m)
-                throw new GameSessionServiceFailureException("Paid amount exceeds the supported limit.");
+            if (paidAmount > targetSession.TotalAmount)
+                throw new GameSessionServiceFailureException("Paid amount exceeds the actual total amount.");
             targetSession.PaidAmount = paidAmount;
             hasChanges = true;
         }

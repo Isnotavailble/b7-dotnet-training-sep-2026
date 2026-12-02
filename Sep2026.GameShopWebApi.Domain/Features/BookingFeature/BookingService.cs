@@ -108,10 +108,18 @@ public class BookingService : IBookingService
 
         if (!createRequest.EndTime.HasValue)
             throw new BookingServiceFailureException("End time must be defined");
-
+        
+        //check realistic range
+        if (createRequest.StartTime.Value >= createRequest.EndTime.Value)
+            throw new BookingServiceFailureException("Invalid time interval.");
 
         //check if any conflict in time for both booking and session.
         //formula : A.StartTime < B.EndTime and A.EndTime > B.StartTime ( to check time overlapping between two interval)
+        //note : the shop will be opened between 9AM to 5PM.
+        DateTime bussinessStartTime = DateTime.Now.Date.AddHours(9); //9 AM
+        DateTime bussinessEndTime = DateTime.Now.Date.AddHours(17); // 5 PM
+        if (bussinessStartTime > createRequest.StartTime.Value || bussinessEndTime < createRequest.EndTime.Value)
+            throw new BookingServiceFailureException($"Requested time interval should be inside business hour range {bussinessStartTime.ToString("hh:mmtt")} to {bussinessEndTime.ToString("hh:mmtt")}");
 
         //check booking 
         int existingbookingCount = _db.Bookings
@@ -119,6 +127,7 @@ public class BookingService : IBookingService
                 booking.ConsoleId == validConsole.Id &&
                 booking.StartTime < createRequest.EndTime.Value &&
                 booking.EndTime > createRequest.StartTime.Value &&
+
                 booking.BookingStatus.ToLower() != "completed" &&
                 booking.BookingStatus.ToLower() != "cancelled" &&
                 booking.IsDeleted == false
@@ -136,10 +145,6 @@ public class BookingService : IBookingService
 
         if (existingbookingCount > 0 || existingSessioncount > 0)
             throw new BookingServiceFailureException($"Time schedule conflict with {existingSessioncount} Sessions and {existingbookingCount} Bookings.Try to adjust the time.");
-
-
-        if (createRequest.StartTime.Value >= createRequest.EndTime.Value)
-            throw new BookingServiceFailureException("Invalid time interval.");
 
         if (string.IsNullOrEmpty(createRequest.CustomerName))
             createRequest.CustomerName = "Unknown";
@@ -265,6 +270,14 @@ public class BookingService : IBookingService
             updateRequest.EndTime ??= targetBooking.EndTime;
             if (updateRequest.StartTime.Value >= updateRequest.EndTime.Value)
                 throw new BookingServiceFailureException("Invalid time interval.");
+            
+            //check if it is withing business hour range.
+            DateTime bussinessStartTime = DateTime.Now.Date.AddHours(9); //9 AM
+            DateTime bussinessEndTime = DateTime.Now.Date.AddHours(17); // 5 PM
+            if (bussinessStartTime > updateRequest.StartTime.Value || bussinessEndTime < updateRequest.EndTime.Value)
+                throw new BookingServiceFailureException($"Requested time interval should be inside business hour range {bussinessStartTime.ToString("hh:mmtt")} to {bussinessEndTime.ToString("hh:mmtt")}");
+
+
             // find overlap booking for this console.
             int bookingOverlapCount = _db.Bookings
                 .Count(booking =>
@@ -368,6 +381,16 @@ public class BookingService : IBookingService
 
         return isValid;
     }
+    //private bool IsBetweenBusinessHours(DateTime startTime, DateTime endTime)
+    //{
+    //    //note : DateTime is in 24 hours in default. start at midnight.
+    //    DateTime businessStartTime = DateTime.Now.Date.AddHours(9); //9 AM
+    //    DateTime businessEndTime = DateTime.Now.Date.AddHours(17); // 5 + 12 = 17 so this is 5 PM
+
+    //    if (businessEndTime < endTime || businessStartTime > startTime)
+    //        return false;
+    //    return true;
+    //}
 }
 public class BookingServiceFailureException : Exception
 {
